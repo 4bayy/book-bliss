@@ -1,9 +1,10 @@
-import { Treatment } from "@/data/treatments";
+// import { Treatment } from "@/data/treatments";
+import { TreatmentResponse } from "@/types/Treatment";
 import { Clock, ArrowRight } from "lucide-react";
 
 interface TreatmentCardProps {
-  treatment: Treatment;
-  onSelect: (treatment: Treatment) => void;
+  treatment: TreatmentResponse;
+  onSelect: (treatment: TreatmentResponse) => void;
 }
 
 const TreatmentCard = ({ treatment, onSelect }: TreatmentCardProps) => {
@@ -14,8 +15,8 @@ const TreatmentCard = ({ treatment, onSelect }: TreatmentCardProps) => {
     >
       <div>
         <span className="text-[11px] font-medium uppercase tracking-wider text-accent">
-          {treatment.category}
-        </span>
+          {treatment.categoryName}
+        </span>s
         <h3 className="text-lg font-medium text-foreground mt-2 text-balance">
           {treatment.name}
         </h3>
