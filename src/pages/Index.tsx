@@ -2,14 +2,46 @@ import { useState } from "react";
 import { treatments, Treatment } from "@/data/treatments";
 import TreatmentCard from "@/components/TreatmentCard";
 import BookingSheet from "@/components/BookingSheet";
+import { treatmentApi, useGetAllTreatmentsQuery } from "@/services/treatment";
+import { useGetTreatmentsCategoryQuery } from "@/services/treatment";
+import CircularDeterminate from "@/components/common/Loader";
+import ErrorState from "@/components/common/Error";
 
-const categories = ["All", ...Array.from(new Set(treatments.map((t) => t.category)))];
 
 const Index = () => {
+
+
+  const { data: categoryResponse, isError: categoryError, isLoading: categoryLoading } = useGetTreatmentsCategoryQuery();
+  const { data: treatmentsData, isError: treatmentsError, isLoading: treatmentsLoading } = useGetAllTreatmentsQuery();
+
   const [selectedTreatment, setSelectedTreatment] = useState<Treatment | null>(null);
   const [activeCategory, setActiveCategory] = useState("All");
 
-  const filtered = activeCategory === "All" ? treatments : treatments.filter((t) => t.category === activeCategory);
+  const filtered = activeCategory === "All" ? treatmentsData : treatmentsData?.filter((t) => t.categoryName === activeCategory);
+
+  const treatmentCategories = ["All", ...(categoryResponse?.map((cat) => cat.name) || [])];
+
+  const categories = treatmentCategories?.map((name , index) =>({
+    id : index,
+     name
+  })) || [];
+
+  console.log("Categories:", categories);
+
+
+
+  if (categoryLoading || treatmentsLoading) {
+    return <CircularDeterminate />;
+  }
+
+  if (categoryError || treatmentsError) {
+    return <ErrorState message="Failed to load treatment " onRetry={() => useGetTreatmentsCategoryQuery()} />;
+  }
+
+  console.log("Category Response:", treatmentCategories);
+  console.log("Treatments Data:", treatmentsData);
+
+  console.log("Active Category:", activeCategory);
 
   return (
     <div className="min-h-screen bg-background">
@@ -36,17 +68,16 @@ const Index = () => {
       {/* Filters */}
       <section className="max-w-5xl mx-auto px-6 pb-8">
         <div className="flex gap-2">
-          {categories.map((cat) => (
+          {categories?.map((cat) => (
             <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`px-3.5 py-1.5 rounded-[8px] text-[13px] font-medium transition-all duration-150 active:scale-95 ${
-                activeCategory === cat
+              key={cat.id}
+              onClick={() => setActiveCategory(cat.name)}
+              className={`px-3.5 py-1.5 rounded-[8px] text-[13px] font-medium transition-all duration-150 active:scale-95 ${activeCategory === cat.name
                   ? "bg-primary text-primary-foreground shadow-base"
                   : "bg-secondary text-secondary-foreground hover:bg-muted"
-              }`}
+                }`}
             >
-              {cat}
+              {cat.name}
             </button>
           ))}
         </div>
