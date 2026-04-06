@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { treatments, Treatment } from "@/data/treatments";
 import TreatmentCard from "@/components/TreatmentCard";
 import BookingSheet from "@/components/BookingSheet";
@@ -6,6 +6,10 @@ import { treatmentApi, useGetAllTreatmentsQuery } from "@/services/treatment";
 import { useGetTreatmentsCategoryQuery } from "@/services/treatment";
 import CircularDeterminate from "@/components/common/Loader";
 import ErrorState from "@/components/common/Error";
+
+
+
+const BlogSection =React.lazy (() => import("@/components/BlogSection"));
 
 
 const Index = () => {
@@ -16,18 +20,40 @@ const Index = () => {
 
   const [selectedTreatment, setSelectedTreatment] = useState<Treatment | null>(null);
   const [activeCategory, setActiveCategory] = useState("All");
+  // scrolling state 
+  const [isScrolling , setIsScrolling] = useState(false);
+
+
 
   const filtered = activeCategory === "All" ? treatmentsData : treatmentsData?.data?.filter((t) => t.categoryName === activeCategory);
 
   const treatmentCategories = ["All", ...(categoryResponse?.map((cat) => cat.name) || [])];
-
-  const categories = treatmentCategories?.map((name , index) =>({
-    id : index,
-     name
+  const categories = treatmentCategories?.map((name, index) => ({
+    id: index,
+    name
   })) || [];
 
   console.log("Categories:", categories);
 
+  console.log("Filtered Treatments:", filtered);
+
+
+  // Handle  Scrolling to load blog section
+ 
+  useEffect(() => { 
+  const handleScroll = () => {
+    if (window.scrollY > 600) {
+      setIsScrolling(true);
+      window.removeEventListener("scroll", handleScroll); // ✅ stop listening
+    }
+  };
+
+  window.addEventListener("scroll", handleScroll);
+
+  return () => window.removeEventListener("scroll", handleScroll); // ✅ cleanup
+}, []);
+
+console.log("Is Scrolling:", isScrolling);
 
 
   if (categoryLoading || treatmentsLoading) {
@@ -37,13 +63,10 @@ const Index = () => {
   if (categoryError || treatmentsError) {
     return <ErrorState message="Failed to load treatment " onRetry={() => useGetTreatmentsCategoryQuery()} />;
   }
-
-  console.log("Category Response:", treatmentCategories);
-  console.log("Treatments Data:", treatmentsData);
-
-  console.log("Active Category:", activeCategory);
   
-  console.log("Filtered Treatments:", filtered);
+
+  
+
 
   return (
     <div className="min-h-screen bg-background">
@@ -75,8 +98,8 @@ const Index = () => {
               key={cat.id}
               onClick={() => setActiveCategory(cat.name)}
               className={`px-3.5 py-1.5 rounded-[8px] text-[13px] font-medium transition-all duration-150 active:scale-95 ${activeCategory === cat.name
-                  ? "bg-primary text-primary-foreground shadow-base"
-                  : "bg-secondary text-secondary-foreground hover:bg-muted"
+                ? "bg-primary text-primary-foreground shadow-base"
+                : "bg-secondary text-secondary-foreground hover:bg-muted"
                 }`}
             >
               {cat.name}
@@ -92,7 +115,14 @@ const Index = () => {
             <TreatmentCard key={t.id} treatment={t} onSelect={setSelectedTreatment} />
           ))}
         </div>
+
+         {/* Blog Section */}
+
+         <Suspense fallback= {<div className="text-center py-10"><CircularDeterminate /></div>}>
+             { isScrolling && <BlogSection /> }
+         </Suspense>
       </section>
+     
 
       {/* Booking Sheet */}
       <BookingSheet treatment={selectedTreatment} onClose={() => setSelectedTreatment(null)} />
