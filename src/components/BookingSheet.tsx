@@ -47,6 +47,7 @@ const BookingSheet = ({ treatment, onClose }: BookingSheetProps) => {
   });
 
   const handleNext = () => {
+    console.log("Current Step:", step);
     if (step === "date" && selectedDate) setStep("time");
     else if (step === "time" && selectedTime) setStep("practitioner");
     else if (step === "practitioner" && selectedPractitioner) setStep("checkout");
