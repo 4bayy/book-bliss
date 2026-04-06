@@ -25,7 +25,8 @@ const Index = () => {
 
 
 
-  const filtered = activeCategory === "All" ? treatmentsData : treatmentsData?.filter((t) => t.categoryName === activeCategory);
+  const filtered = activeCategory === "All" ? treatmentsData : treatmentsData?.data?.filter((t) => t.categoryName === activeCategory);
+
   const treatmentCategories = ["All", ...(categoryResponse?.map((cat) => cat.name) || [])];
   const categories = treatmentCategories?.map((name, index) => ({
     id: index,
@@ -110,7 +111,7 @@ console.log("Is Scrolling:", isScrolling);
       {/* Grid */}
       <section className="max-w-5xl mx-auto px-6 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.data?.map((t) => (
+          {( activeCategory === "All" ? filtered?.data : filtered )?.map((t) => (
             <TreatmentCard key={t.id} treatment={t} onSelect={setSelectedTreatment} />
           ))}
         </div>
