@@ -8,12 +8,12 @@
 //   description: string;
 // }
 
-// export interface Practitioner {
-//   id: string;
-//   name: string;
-//   title: string;
-//   initials: string;
-// }
+export interface Practitioner {
+  id: string;
+  name: string;
+  title: string;
+  initials: string;
+}
 
 // export const treatments: Treatment[] = [
 //   {
